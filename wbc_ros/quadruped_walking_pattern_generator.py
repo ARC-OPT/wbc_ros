@@ -2,7 +2,7 @@
 
 The pattern generator computes the reference inputs of the whole-body controller (quadruped_controller.cpp):
 CoM/base trajectory, feet trajectories, contact states and contact forces. It is the quadruped counterpart of
-walking_pattern_generator.py (biped) and consists of
+biped_walking_pattern_generator.py and consists of
 
  * a periodic gait with configurable phase offsets per leg (default: trot),
  * a Raibert-style foothold planner relative to the nominal (hip) foot positions,
@@ -22,9 +22,9 @@ from dataclasses import dataclass, field
 import numpy as np
 import qpsolvers
 
-from wbc_ros.walking_pattern_generator import (GRAVITY, Command, RigidBodyState, bezier, matrix_to_quat,
-                                               matrix_to_rpy, quat_to_matrix, rot_z, rpy_to_matrix,
-                                               skew, swing_trajectory, wrap_to_pi)
+from wbc_ros.biped_walking_pattern_generator import (GRAVITY, Command, RigidBodyState, bezier, matrix_to_quat,
+                                                     matrix_to_rpy, quat_to_matrix, rot_z, rpy_to_matrix,
+                                                     skew, swing_trajectory, wrap_to_pi)
 
 FR, FL, BR, BL = 0, 1, 2, 3
 LEGS = (FR, FL, BR, BL)

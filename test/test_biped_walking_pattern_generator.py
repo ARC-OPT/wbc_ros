@@ -7,9 +7,9 @@ import numpy as np
 import pytest
 import qpsolvers
 
-from wbc_ros.walking_pattern_generator import (GRAVITY, Command, Params, PeriodicGait, RigidBodyState,
-                                               WalkingPatternGenerator, matrix_to_quat, matrix_to_rpy,
-                                               quat_to_matrix, rot_z, rpy_to_matrix)
+from wbc_ros.biped_walking_pattern_generator import (GRAVITY, Command, Params, PeriodicGait, RigidBodyState,
+                                                     BipedWalkingPatternGenerator, matrix_to_quat, matrix_to_rpy,
+                                                     quat_to_matrix, rot_z, rpy_to_matrix)
 
 if not qpsolvers.available_solvers:
     pytest.skip("No QP solver backend available for qpsolvers", allow_module_level=True)
@@ -32,7 +32,7 @@ def so3_exp(w):
 
 
 def simulate(command_fn, duration, dt=0.01):
-    pg = WalkingPatternGenerator(Params(qp_solver=SOLVER, step_width=2 * FEET_Y), MASS, INERTIA, BODY_TO_COM)
+    pg = BipedWalkingPatternGenerator(Params(qp_solver=SOLVER, step_width=2 * FEET_Y), MASS, INERTIA, BODY_TO_COM)
     pos, R, v, w = np.array([0.0, 0.0, BASE_HEIGHT]), np.eye(3), np.zeros(3), np.zeros(3)
     feet = [RigidBodyState(np.array([0.0, FEET_Y, 0.0]), np.array([0, 0, 0, 1.0])),
             RigidBodyState(np.array([0.0, -FEET_Y, 0.0]), np.array([0, 0, 0, 1.0]))]

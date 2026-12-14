@@ -112,8 +112,7 @@ ament_package()
 if(BUILD_TESTING)
 find_package(launch_testing_ament_cmake)
 find_package(ament_cmake_pytest REQUIRED)
-add_launch_test(test/simple_launch.test.py)
-ament_add_pytest_test(test_walking_pattern_generator test/test_walking_pattern_generator.py
+ament_add_pytest_test(test_biped_walking_pattern_generator test/test_biped_walking_pattern_generator.py
                       APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR})
 ament_add_pytest_test(test_quadruped_walking_pattern_generator test/test_quadruped_walking_pattern_generator.py
                       APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR})

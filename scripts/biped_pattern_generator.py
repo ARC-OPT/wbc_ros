@@ -35,7 +35,7 @@ from robot_control_msgs.msg import ControlTarget, RobotState
 from wbc_msgs.msg import BipedControlTarget, BipedTaskStatus
 
 from wbc_ros.ros_conversions import from_ros, to_ros
-from wbc_ros.walking_pattern_generator import Command, Params, WalkingPatternGenerator
+from wbc_ros.biped_walking_pattern_generator import BipedWalkingPatternGenerator, Command, Params
 
 QOS_BEST_EFFORT_NO_DEPTH = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1,
                                       reliability=ReliabilityPolicy.BEST_EFFORT)
@@ -95,7 +95,7 @@ class BipedPatternGenerator(LifecycleNode):
         mass = pin.computeTotalMass(self.model)
         inertia, body_to_com = self.mass_properties(pin.neutral(self.model))
         try:
-            self.pattern_generator = WalkingPatternGenerator(params, mass, inertia, body_to_com)
+            self.pattern_generator = BipedWalkingPatternGenerator(params, mass, inertia, body_to_com)
         except Exception as e:
             self.get_logger().error(f"Failed to configure pattern generator: {e}")
             return TransitionCallbackReturn.FAILURE

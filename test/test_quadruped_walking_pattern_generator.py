@@ -9,8 +9,8 @@ import qpsolvers
 
 from wbc_ros.quadruped_walking_pattern_generator import (BL, BR, FL, FR, GAITS, LEGS, Params, PeriodicGait,
                                                          QuadrupedWalkingPatternGenerator)
-from wbc_ros.walking_pattern_generator import (GRAVITY, Command, RigidBodyState, matrix_to_quat, matrix_to_rpy,
-                                               rot_z, wrap_to_pi)
+from wbc_ros.biped_walking_pattern_generator import (GRAVITY, Command, RigidBodyState, matrix_to_quat, matrix_to_rpy,
+                                                     rot_z, wrap_to_pi)
 
 if not qpsolvers.available_solvers:
     pytest.skip("No QP solver backend available for qpsolvers", allow_module_level=True)

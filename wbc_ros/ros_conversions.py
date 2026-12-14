@@ -4,7 +4,7 @@ import numpy as np
 
 from robot_control_msgs.msg import RigidBodyState as RigidBodyStateMsg
 
-from wbc_ros.walking_pattern_generator import RigidBodyState
+from wbc_ros.biped_walking_pattern_generator import RigidBodyState
 
 
 def from_ros(msg: RigidBodyStateMsg) -> RigidBodyState:

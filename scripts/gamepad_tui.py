@@ -2,7 +2,11 @@
 """
 Keyboard gamepad TUI for hyper_2.
 
-Publishes hyper_2_interfaces/ControlTarget to /gait_sequencer/control_target.
+Publishes robot_control_msgs/ControlTarget to /pattern_generator/control_target.
+
+The initial target height (world_z) is the floating base height taken from the first message on
+/mujoco/robot_state (robot_control_msgs/RobotState). Nothing is published before that message arrives.
+Remap the topic with e.g. `--ros-args -r /mujoco/robot_state:=/my_robot/robot_state`.
 
   ↑ / ↓      Increase / decrease body_x_dot by one step (persists)
   ← / →      Increase / decrease hybrid_theta_dot by one step (persists)
@@ -19,14 +23,24 @@ import threading
 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 
-from robot_control_msgs.msg import ControlTarget
+from robot_control_msgs.msg import ControlTarget, RobotState
+
+ROBOT_STATE_TOPIC = '/mujoco/robot_state'
 
 
 class GamepadPublisher(Node):
     def __init__(self):
         super().__init__('keyboard_gamepad')
-        self.pub = self.create_publisher(ControlTarget, '/biped_pattern_generator/control_target', 1)
+        self.pub = self.create_publisher(ControlTarget, '/pattern_generator/control_target', 1)
+        self.initial_base_height = None   # set once from the first robot state
+        qos = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
+        self.robot_state_sub = self.create_subscription(RobotState, ROBOT_STATE_TOPIC, self._robot_state_cb, qos)
+
+    def _robot_state_cb(self, msg: RobotState):
+        if self.initial_base_height is None:
+            self.initial_base_height = msg.floating_base_state.pose.position.z
 
     def publish(self, msg: ControlTarget):
         self.pub.publish(msg)
@@ -82,6 +96,13 @@ def _safe_addstr(stdscr, row, col, text, attr=None):
             stdscr.addstr(row, col, text)
     except curses.error:
         pass
+
+
+def _draw_waiting(stdscr):
+    stdscr.erase()
+    _safe_addstr(stdscr, 0, 2, f"Waiting for robot state on {ROBOT_STATE_TOPIC} ...", curses.A_BOLD)
+    _safe_addstr(stdscr, 2, 2, "q  Quit")
+    stdscr.refresh()
 
 
 def _draw(stdscr, vx, vtheta, msg, lin_speed, ang_speed):
@@ -156,18 +177,22 @@ def _run(stdscr):
 
     lin_speed = 0.05   # m/s  — step per arrow-key press
     ang_speed = 0.1    # rad/s — step per arrow-key press
-    #world_z   = 1.05   # RH5
-    world_z   = 0.68   # HyPer-2
-    #world_z   = 0.36   # Go2
 
     vx     = 0.0   # body_x_dot  — persists between key presses
     vy     = 0.0   # body_y_dot
     vtheta = 0.0   # hybrid_theta_dot
 
     msg = ControlTarget()
-    msg.world_z = world_z
 
     try:
+        # Read the initial target height from the robot state
+        while node.initial_base_height is None:
+            if stdscr.getch() == ord('q'):
+                return
+            _draw_waiting(stdscr)
+        world_z = round(node.initial_base_height, 3)
+        msg.world_z = world_z
+
         while True:
             key = stdscr.getch()
 
@@ -182,7 +207,7 @@ def _run(stdscr):
             elif key == ord('['):
                 ang_speed = _clamp(round(ang_speed - 0.01, 3), 0.01, 2.0)
             elif key == ord('w'):
-                world_z = _clamp(round(world_z + 0.01, 3), 0.3, 1.0)
+                world_z = _clamp(round(world_z + 0.01, 3), 0.3, 1.2)
                 msg.world_z = world_z
             elif key == ord('s'):
                 world_z = _clamp(round(world_z - 0.01, 3), 0.3, 1.0)
@@ -212,11 +237,12 @@ def _run(stdscr):
             _draw(stdscr, vx, vtheta, msg, lin_speed, ang_speed)
 
     finally:
-        # Publish a stop message before exiting
-        msg.body_x_dot = 0.0
-        msg.body_y_dot = 0.0
-        msg.hybrid_theta_dot = 0.0
-        node.publish(msg)
+        # Publish a stop message before exiting (only if anything has been published yet)
+        if node.initial_base_height is not None:
+            msg.body_x_dot = 0.0
+            msg.body_y_dot = 0.0
+            msg.hybrid_theta_dot = 0.0
+            node.publish(msg)
         rclpy.shutdown()
 
 

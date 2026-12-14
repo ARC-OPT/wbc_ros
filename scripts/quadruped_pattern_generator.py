@@ -37,7 +37,7 @@ from wbc_msgs.msg import QuadrupedControlTarget, QuadrupedTaskStatus
 from wbc_ros.quadruped_walking_pattern_generator import (GAITS, N_LEGS, Params,
                                                          QuadrupedWalkingPatternGenerator)
 from wbc_ros.ros_conversions import from_ros, to_ros
-from wbc_ros.walking_pattern_generator import Command
+from wbc_ros.biped_walking_pattern_generator import Command
 
 QOS_BEST_EFFORT_NO_DEPTH = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1,
                                       reliability=ReliabilityPolicy.BEST_EFFORT)

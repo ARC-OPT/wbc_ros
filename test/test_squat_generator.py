@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from wbc_ros.squat_generator import SquatGenerator, SquatParams
-from wbc_ros.walking_pattern_generator import GRAVITY, RigidBodyState
+from wbc_ros.biped_walking_pattern_generator import GRAVITY, RigidBodyState
 
 MASS = 65.0
 

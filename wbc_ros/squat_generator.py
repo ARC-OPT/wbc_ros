@@ -14,7 +14,7 @@ distributed between the feet with the lever rule (CoM position projected on the 
 forces do not create a moment about the line between the feet. The remaining moment about the CoM (e.g. due to an
 x-offset between CoM and feet) is compensated by foot torques, distributed proportionally to the normal forces.
 
-Conventions as in walking_pattern_generator.py: leg index 0 is left, 1 right, everything in world coordinates,
+Conventions as in biped_walking_pattern_generator.py: leg index 0 is left, 1 right, everything in world coordinates,
 wrenches w.r.t. the foot frame origins (world aligned), quaternions (x, y, z, w).
 """
 
@@ -22,7 +22,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from wbc_ros.walking_pattern_generator import GRAVITY, LEFT, RIGHT, Output, RigidBodyState
+from wbc_ros.biped_walking_pattern_generator import GRAVITY, LEFT, RIGHT, Output, RigidBodyState
 
 
 @dataclass

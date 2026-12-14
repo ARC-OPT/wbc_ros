@@ -313,7 +313,7 @@ class SrbdMpc:
 # Pattern generator
 # ---------------------------------------------------------------------------------------------------------------------
 
-class WalkingPatternGenerator:
+class BipedWalkingPatternGenerator:
     """Combines gait, Raibert foothold planner, swing trajectories and SRBD-MPC.
 
     The robot stands (both feet in contact) until the first command is received, afterwards it steps continuously.
