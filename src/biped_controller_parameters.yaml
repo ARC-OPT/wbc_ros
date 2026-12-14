@@ -13,7 +13,7 @@ whole_body_control:
         description: "This array defines the order of joints used in the solver output.",
         validation: {
             unique<>: null,
-            fixed_size<>: [20]
+            not_empty<>: null
         }
     }
     robot_description: {
@@ -31,8 +31,7 @@ whole_body_control:
                       The smaller a value, the less the contribution of a joint. A zero means here that the joint is not used at all. 
                       Size has to be same as number of robot joints.",
         validation: {
-            not_empty<>: null,    
-            fixed_size<>: [20]    
+            not_empty<>: null
         }
     }
     p_gain: {
@@ -42,8 +41,7 @@ whole_body_control:
                         as the number of joints. Order is the same as in joint_names property.",
         validation: {
             not_empty<>: null,
-            lower_element_bounds<>: [0.0],    
-            fixed_size<>: [20]  
+            lower_element_bounds<>: [0.0]
         }
     }
     d_gain: {
@@ -53,8 +51,7 @@ whole_body_control:
                         as the number of joints. Order is the same as in joint_names property.",
         validation: {
             not_empty<>: null,
-            lower_element_bounds<>: [0.0],    
-            fixed_size<>: [20]  
+            lower_element_bounds<>: [0.0]
         }
     }
     tasks:
@@ -200,8 +197,7 @@ whole_body_control:
                               All entries have to be >= 0.  Can be used to balance contributions of the task variables.\
                               A value of 0 means that the reference of the corresponding task variable will be ignored while computing the solution.",
                 validation: {
-                    not_empty<>: null,    
-                    fixed_size<>: [20]  
+                    not_empty<>: null
                 }
             }
             p_gain: {
@@ -209,8 +205,7 @@ whole_body_control:
                 default_value: [],
                 description: "Array of proportional gain values, size has to be same as number of joints",
                 validation: {
-                    not_empty<>: null,    
-                    fixed_size<>: [20]  
+                    not_empty<>: null
                 }
             }   
             d_gain: {
@@ -218,8 +213,7 @@ whole_body_control:
                 default_value: [],
                 description: "Array of derivative gain values, size has to be same as number of joints",
                 validation: {
-                    not_empty<>: null,    
-                    fixed_size<>: [20]  
+                    not_empty<>: null
                 }
             }  
     robot_model:
@@ -230,6 +224,11 @@ whole_body_control:
             validation: {
                 one_of<>: [["rbdl", "pinocchio", "kdl", "hyrodyn"]],
             }
+        }
+        submechanism_file: {
+            type: string,
+            default_value: "",
+            description: "Path to the submechanism file. Only used for hyrodyn robot model plugin.",
         }
         contacts:
             left_leg: 

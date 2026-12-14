@@ -62,7 +62,7 @@ FOOT_SLIDERS = [
 BODY_SLIDERS = [
     ("pos_x",  "m",   -0.2,           0.2,          1000),
     ("pos_y",  "m",   -0.2,           0.2,          1000),
-    ("pos_z",  "m",    0.4,           0.8,          1000),
+    ("pos_z",  "m",    0.4,           1.2,          1000),
     ("roll",   "rad", -math.pi / 4,   math.pi / 4,  1000),
     ("pitch",  "rad", -math.pi / 4,   math.pi / 4,  1000),
     ("yaw",    "rad", -math.pi / 4,   math.pi / 4,  1000),
@@ -96,7 +96,7 @@ WRENCH_TASKS = [
 
 JOINT_TASK_ID = "joint_position"
 # Controller config providing joint_names (WBC joint order) and robot_urdf_path (joint limits)
-CONTROLLER_YAML = "/root/ros2_ws/src/wbc_ros/config/hyper_2_example/hyper_2_controllers.yaml"
+CONTROLLER_YAML = "/root/ros2_ws/src/wbc_ros/config/rh5_example/rh5_controllers.yaml"
 
 INTERP_DT       = 0.01   # publish period [s] — must match create_timer interval
 INTERP_DURATION = 0.5    # slider-to-target transition time [s]

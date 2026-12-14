@@ -14,6 +14,7 @@ set(THIS_PACKAGE_INCLUDE_DEPENDS
   rclcpp_components
 )
 find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
 foreach(Dependency IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
   find_package(${Dependency} REQUIRED)
 endforeach()
@@ -44,6 +45,9 @@ link_directories(
 generate_parameter_library(biped_controller_parameters
   src/biped_controller_parameters.yaml
 )
+generate_parameter_library(quadruped_controller_parameters
+  src/quadruped_controller_parameters.yaml
+)
 
 add_executable(biped_controller src/biped_controller.cpp)
 ament_target_dependencies(biped_controller PUBLIC ${THIS_PACKAGE_INCLUDE_DEPENDS})
@@ -55,16 +59,40 @@ target_include_directories(biped_controller PUBLIC
   $<INSTALL_INTERFACE:include/wbc_ros>
 )
 
+add_executable(quadruped_controller src/quadruped_controller.cpp)
+ament_target_dependencies(quadruped_controller PUBLIC ${THIS_PACKAGE_INCLUDE_DEPENDS})
+
+target_link_libraries(quadruped_controller PUBLIC dl ${wbc-core_LIBRARIES} ${wbc-types_LIBRARIES} ${wbc-controllers_LIBRARIES} ${wbc-tasks_LIBRARIES} ${wbc-scenes-acceleration_reduced_tsid_LIBRARIES} quadruped_controller_parameters)
+target_compile_features(quadruped_controller PUBLIC cxx_std_17)
+target_include_directories(quadruped_controller PUBLIC
+  $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include/wbc_ros>
+)
+
 install(
   DIRECTORY include/
   DESTINATION include/wbc_ros
 )
 install(TARGETS biped_controller
                 biped_controller_parameters
+                quadruped_controller
+                quadruped_controller_parameters
         EXPORT export_wbc_ros
         RUNTIME DESTINATION lib/${PROJECT_NAME}
         ARCHIVE DESTINATION lib
         LIBRARY DESTINATION lib)
+
+# Walking pattern generator (python)
+ament_python_install_package(${PROJECT_NAME})
+install(PROGRAMS scripts/biped_pattern_generator.py
+        DESTINATION lib/${PROJECT_NAME}
+        RENAME biped_pattern_generator)
+install(PROGRAMS scripts/biped_squat_generator.py
+        DESTINATION lib/${PROJECT_NAME}
+        RENAME biped_squat_generator)
+install(PROGRAMS scripts/quadruped_pattern_generator.py
+        DESTINATION lib/${PROJECT_NAME}
+        RENAME quadruped_pattern_generator)
 
 install(DIRECTORY launch config models
   DESTINATION share/${PROJECT_NAME}
@@ -83,7 +111,14 @@ ament_package()
 
 if(BUILD_TESTING)
 find_package(launch_testing_ament_cmake)
+find_package(ament_cmake_pytest REQUIRED)
 add_launch_test(test/simple_launch.test.py)
+ament_add_pytest_test(test_walking_pattern_generator test/test_walking_pattern_generator.py
+                      APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR})
+ament_add_pytest_test(test_quadruped_walking_pattern_generator test/test_quadruped_walking_pattern_generator.py
+                      APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR})
+ament_add_pytest_test(test_squat_generator test/test_squat_generator.py
+                      APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR})
 install(DIRECTORY test
         DESTINATION share/${PROJECT_NAME})
 endif()

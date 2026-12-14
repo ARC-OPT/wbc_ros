@@ -1,0 +1,106 @@
+/**:
+  ros__parameters:
+    joint_names: ["FR_hip_joint", "FR_thigh_joint", "FR_calf_joint",
+                  "FL_hip_joint", "FL_thigh_joint", "FL_calf_joint",
+                  "RR_hip_joint", "RR_thigh_joint", "RR_calf_joint",
+                  "RL_hip_joint", "RL_thigh_joint", "RL_calf_joint"]
+    robot_urdf_path: "/root/ros2_ws/src/wbc_ros/models/urdf/unitree/go2_description.urdf"
+    default_joint_positions: [0.,0.,0.,0.,0.,0.,
+                              0.,0.,0.,0.,0.,0.]
+    use_sim_time: true
+
+whole_body_control:
+  ros__parameters:
+    # Control update rate in Hz
+    update_rate: 1000
+    joint_weights: [1.0,1.0,1.0,1.0,1.0,1.0,
+                    1.0,1.0,1.0,1.0,1.0,1.0]
+    p_gain: [50.,50.,50.,50.,50.,50.,
+             50.,50.,50.,50.,50.,50.]
+    d_gain: [4.,4.,4.,4.,4.,4.,
+             4.,4.,4.,4.,4.,4.]
+    tasks:
+      body_pose:
+        weights: [1.,1.,1.,1.,1.,1.]
+        tip_frame: "base"
+        p_gain: [1000.,1000.,1000.,1000.,1000.,1000.] 
+        d_gain: [60.,60.,60.,60.,60.,60.] 
+      foot_fr_pose:
+        weights: [1.,1.,1.,0.,0.,0.]
+        tip_frame: "FR_foot"
+        p_gain: [1000.,1000.,1000.,0.,0.,0.] 
+        d_gain: [60.,60.,60.,0.,0.,0.] 
+      foot_fl_pose:
+        weights: [1.,1.,1.,0.,0.,0.]
+        tip_frame: "FL_foot"
+        p_gain: [1000.,1000.,1000.,0.,0.,0.] 
+        d_gain: [60.,60.,60.,0.,0.,0.]
+      foot_br_pose:
+        weights: [1.,1.,1.,0.,0.,0.]
+        tip_frame: "RR_foot"
+        p_gain: [1000.,1000.,1000.,0.,0.,0.] 
+        d_gain: [60.,60.,60.,0.,0.,0.] 
+      foot_bl_pose:
+        weights: [1.,1.,1.,0.,0.,0.]
+        tip_frame: "RL_foot"
+        p_gain: [1000.,1000.,1000.,0.,0.,0.] 
+        d_gain: [60.,60.,60.,0.,0.,0.]
+      contact_force_fr:
+        weights: [1.,1.,1.]
+      contact_force_fl:
+        weights: [1.,1.,1.]
+      contact_force_br:
+        weights: [1.,1.,1.]
+      contact_force_bl:
+        weights: [1.,1.,1.]        
+      joint_position: 
+        weights: [0.0,0.0,0.0,0.0,0.0,0.0,
+                  0.0,0.0,0.0,0.0,0.0,0.0]
+        p_gain: [1000.,1000.,1000.,1000.,1000.,1000.,
+                 1000.,1000.,1000.,1000.,1000.,1000.]
+        d_gain: [60.,60.,60.,60.,60.,60.,
+                 60.,60.,60.,60.,60.,60.]
+    robot_model:  
+      type: "pinocchio"
+      contacts:
+        fr_leg:
+          name: "FR_foot"
+          mu: 0.6
+        fl_leg:
+          name: "FL_foot"
+          mu: 0.6
+        br_leg:
+          name: "RR_foot"
+          mu: 0.6
+        bl_leg:
+          name: "RL_foot"
+          mu: 0.6
+    solver:
+      type: "eiquadprog"
+
+quadruped_pattern_generator:
+  ros__parameters:
+    # Update rate in Hz (MPC is solved in every cycle)
+    update_rate: 200.0
+    # Gait: trot, pace, bound or walk (walk needs duty_factor >= 0.75). Alternatively give
+    # phase_offsets: [FR, FL, BR, BL] in [0,1) explicitly, which overrides gait
+    gait: "trot"
+    gait_period: 0.5
+    duty_factor: 0.6
+    swing_height: 0.08
+    # Raibert foothold planner (footholds relative to the stance at activation)
+    # Lateral distance between left and right feet [m], <= 0: keep the stance width at activation.
+    # Go2 hips are at y = +-0.142, i.e. 0.28 places the feet approx. below the hips
+    step_width: 0.28
+    raibert_gain: 0.1
+    max_foot_offset: 0.15
+    # Single rigid body MPC
+    mpc_horizon: 10
+    mpc_dt: 0.05
+    # [roll, pitch, yaw, x, y, z, roll vel, pitch vel, yaw vel, x vel, y vel, z vel] of the CoM
+    state_weights: [20., 20., 5., 10., 10., 40., 1., 1., 1., 10., 10., 5.]
+    # [fx, fy, fz] for all feet
+    input_weights: [0.000001, 0.000001, 0.000001]
+    # Contact model, should be consistent with the WBC contacts
+    mu: 0.6
+    qp_solver: "quadprog"

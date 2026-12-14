@@ -86,6 +86,7 @@ rclcpp_lifecycle::LifecycleNode::CallbackReturn BipedController::on_configure(co
     RobotModelConfig robot_model_cfg;
     robot_model_cfg.file_or_string              = urdf_string;
     robot_model_cfg.floating_base               = true;
+    robot_model_cfg.submechanism_file           = params.robot_model.submechanism_file;
     auto contacts_param = params.robot_model.contacts;
     contacts.push_back(Contact(contacts_param.left_leg.name, 1.0, contacts_param.left_leg.mu, contacts_param.left_leg.wx, contacts_param.left_leg.wy));
     contacts.push_back(Contact(contacts_param.right_leg.name, 1.0, contacts_param.right_leg.mu, contacts_param.right_leg.wx, contacts_param.right_leg.wy));
@@ -327,6 +328,7 @@ void BipedController::updateController(){
     // 4. Solve the QP
     start = rclcpp::Clock(RCL_SYSTEM_TIME).now();
     solver_output = scene->solve(qp);    
+
     timing_stats.time_solve = (rclcpp::Clock(RCL_SYSTEM_TIME).now() - start).seconds()*1000.0;
 
     // 5. Integrate and publish solution (independt joints)
@@ -335,9 +337,95 @@ void BipedController::updateController(){
     toROS(solver_output, joint_idx_map, solver_output_msg);
     solver_output_publisher->publish(solver_output_msg);
 
+
     timing_stats.time_per_cycle = (rclcpp::Clock(RCL_SYSTEM_TIME).now() - stamp).seconds()*1000.0;
     timing_stats_publisher->publish(timing_stats);
 }
+
+
+void BipedController::printAll(){
+    cout<<"Robot state"<<endl;
+    cout<<"Joint pos:  "<<joint_state.position.transpose()<<endl;
+    cout<<"Joint vel:  "<<joint_state.velocity.transpose()<<endl;
+    cout<<"FB pos:     "<<floating_base_state.pose.position.transpose()<<endl;
+    cout<<"FB ori:     "<<floating_base_state.pose.orientation.coeffs().transpose()<<endl;
+    cout<<"FB lin vel: "<<floating_base_state.twist.linear.transpose()<<endl;
+    cout<<"FB ang vel: "<<floating_base_state.twist.angular.transpose()<<endl;
+    cout<<"FB lin acc: "<<floating_base_state.acceleration.linear.transpose()<<endl;
+    cout<<"FB ang acc: "<<floating_base_state.acceleration.angular.transpose()<<endl<<endl;
+    cout<<"Contact states"<<robot_model->getContacts()[0].active<<" "<<robot_model->getContacts()[1].active<<endl<<endl;
+
+    cout<<"Body Task active: "<<body_task_iface.task->activation<<endl;
+    cout<<"Body Task Setpoint "<<endl;
+    cout<<"Pos:     "<<body_task_iface.setpoint.pose.position.transpose()<<endl;
+    cout<<"Ori:     "<<body_task_iface.setpoint.pose.orientation.coeffs().transpose()<<endl;
+    cout<<"Lin vel: "<<body_task_iface.setpoint.twist.linear.transpose()<<endl;
+    cout<<"Ang vel: "<<body_task_iface.setpoint.twist.angular.transpose()<<endl;
+    cout<<"Lin acc: "<<body_task_iface.setpoint.acceleration.linear.transpose()<<endl;
+    cout<<"Ang acc: "<<body_task_iface.setpoint.acceleration.angular.transpose()<<endl;
+    cout<<"Body Task Feedback"<<endl;
+    cout<<"Pos:     "<<body_task_iface.feedback.pose.position.transpose()<<endl;
+    cout<<"Ori:     "<<body_task_iface.feedback.pose.orientation.coeffs().transpose()<<endl;
+    cout<<"Lin vel: "<<body_task_iface.feedback.twist.linear.transpose()<<endl;
+    cout<<"Ang vel: "<<body_task_iface.feedback.twist.angular.transpose()<<endl;
+    cout<<"Control out: "<<body_task_iface.ctrl_out.vector6d().transpose()<<endl;
+
+    cout<<"Foot_l Task active: "<<foot_l_iface.task->activation<<endl;
+    cout<<"Foot_l Task Setpoint"<<endl;
+    cout<<"Pos:     "<<foot_l_iface.setpoint.pose.position.transpose()<<endl;
+    cout<<"Ori:     "<<foot_l_iface.setpoint.pose.orientation.coeffs().transpose()<<endl;
+    cout<<"Lin vel: "<<foot_l_iface.setpoint.twist.linear.transpose()<<endl;
+    cout<<"Ang vel: "<<foot_l_iface.setpoint.twist.angular.transpose()<<endl;
+    cout<<"Lin acc: "<<foot_l_iface.setpoint.acceleration.linear.transpose()<<endl;
+    cout<<"Ang acc: "<<foot_l_iface.setpoint.acceleration.angular.transpose()<<endl;
+    cout<<"Foot_l Task Feedback"<<endl;
+    cout<<"Pos:     "<<foot_l_iface.feedback.pose.position.transpose()<<endl;
+    cout<<"Ori:     "<<foot_l_iface.feedback.pose.orientation.coeffs().transpose()<<endl;
+    cout<<"Lin vel: "<<foot_l_iface.feedback.twist.linear.transpose()<<endl;
+    cout<<"Ang vel: "<<foot_l_iface.feedback.twist.angular.transpose()<<endl;
+    cout<<"Control out: "<<foot_l_iface.ctrl_out.vector6d().transpose()<<endl;
+
+    cout<<"Foot_r Task active: "<<foot_r_iface.task->activation<<endl;
+    cout<<"Foot_r Task Setpoint"<<endl;
+    cout<<"Pos:     "<<foot_r_iface.setpoint.pose.position.transpose()<<endl;
+    cout<<"Ori:     "<<foot_r_iface.setpoint.pose.orientation.coeffs().transpose()<<endl;
+    cout<<"Lin vel: "<<foot_r_iface.setpoint.twist.linear.transpose()<<endl;
+    cout<<"Ang vel: "<<foot_r_iface.setpoint.twist.angular.transpose()<<endl;
+    cout<<"Lin acc: "<<foot_r_iface.setpoint.acceleration.linear.transpose()<<endl;
+    cout<<"Ang acc: "<<foot_r_iface.setpoint.acceleration.angular.transpose()<<endl;
+    cout<<"Foot_r Task Feedback"<<endl;
+    cout<<"Pos:     "<<foot_r_iface.feedback.pose.position.transpose()<<endl;
+    cout<<"Ori:     "<<foot_r_iface.feedback.pose.orientation.coeffs().transpose()<<endl;
+    cout<<"Lin vel: "<<foot_r_iface.feedback.twist.linear.transpose()<<endl;
+    cout<<"Ang vel: "<<foot_r_iface.feedback.twist.angular.transpose()<<endl;
+    cout<<"Control out: "<<foot_r_iface.ctrl_out.vector6d().transpose()<<endl;
+
+    cout<<"Contact force task (left) active: "<<force_l_task->activation<<endl;
+    cout<<"Contact force task (right) active: "<<force_r_task->activation<<endl;
+
+    cout<<"Joint position task active: "<<joint_pos_iface.task->activation<<endl;
+    cout<<"Joint position task setpoint: "<<endl;
+    cout<<"Pos: "<<joint_pos_iface.setpoint.position.transpose()<<endl;
+    cout<<"Vel: "<<joint_pos_iface.setpoint.velocity.transpose()<<endl;
+    cout<<"Acc: "<<joint_pos_iface.setpoint.acceleration.transpose()<<endl;
+    cout<<"Joint position task feedback: "<<endl;
+    cout<<"Pos: "<<joint_pos_iface.feedback.position.transpose()<<endl;
+    cout<<"Vel: "<<joint_pos_iface.feedback.velocity.transpose()<<endl;
+    cout<<"Acc: "<<joint_pos_iface.feedback.acceleration.transpose()<<endl;
+    cout<<"Control out: "<<joint_pos_iface.ctrl_out.transpose()<<endl;
+
+    cout<<"Target contacts"<<endl;
+    cout<<control_target_msg.contacts.active[0]<<" "<<control_target_msg.contacts.active[1]<<endl;
+
+    cout<<"Last solver output: "<<endl;
+    cout<<"Position: "; for(auto i : solver_output_msg.position) cout<<i<<" "; cout<<endl;
+    cout<<"velocity: "; for(auto i : solver_output_msg.velocity) cout<<i<<" "; cout<<endl;
+    cout<<"acceleration: "; for(auto i : solver_output.acceleration) cout<<i<<" "; cout<<endl;
+    cout<<"torque: "; for(auto i : solver_output.effort) cout<<i<<" "; cout<<endl;
+    cout<<"Contact wrench (left): "<<scene->getSolverOutputRaw().tail(12).segment(0,6).transpose()<<endl;
+    cout<<"Contact wrench (right): "<<scene->getSolverOutputRaw().tail(12).segment(6,6).transpose()<<endl<<endl;
+}
+
 
 rclcpp_lifecycle::LifecycleNode::CallbackReturn BipedController::on_activate(const rclcpp_lifecycle::State & /*previous_state*/){
     has_robot_state = has_setpoint = false;

@@ -2,6 +2,10 @@ FROM ros:jazzy AS base
 
 RUN sudo apt update && sudo apt install wget
 
+# Python dependencies of the walking pattern generator
+RUN apt-get install -y ros-jazzy-pinocchio python3-pip && \
+    pip3 install --break-system-packages "qpsolvers[quadprog]"
+
 WORKDIR /root/arc-opt
 RUN wget https://raw.githubusercontent.com/ARC-OPT/wbc/master/scripts/full_install.sh
 RUN sh full_install.sh

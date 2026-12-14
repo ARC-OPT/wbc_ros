@@ -10,6 +10,7 @@
   <author email="dennis.mronga@dfki.de">Dennis Mronga</author>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
 
   <depend>rclcpp</depend>
   <depend>pluginlib</depend>
@@ -24,6 +25,14 @@
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
   <exec_depend>ros2controlcli</exec_depend>
+
+  <!-- Walking pattern generator (python). Note: qpsolvers needs a QP solver backend, e.g. pip install quadprog -->
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>pinocchio</exec_depend>
+  <exec_depend>python3-qpsolvers-pip</exec_depend>
+
+  <test_depend>ament_cmake_pytest</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

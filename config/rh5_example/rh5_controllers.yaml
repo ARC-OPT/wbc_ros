@@ -1,0 +1,129 @@
+/**:
+  ros__parameters:
+    joint_names: ["BodyPitch", "BodyRoll", "BodyYaw",
+                  "HeadPitch", "HeadRoll", "HeadYaw",
+                  "ALShoulder1", "ALShoulder2", "ALShoulder3", "ALElbow", "ALWristRoll", "ALWristPitch", "ALWristYaw",
+                  "ARShoulder1", "ARShoulder2", "ARShoulder3", "ARElbow", "ARWristRoll", "ARWristPitch", "ARWristYaw",
+                  "LLHip1", "LLHip2", "LLHip3", "LLKnee", "LLAnkleRoll", "LLAnklePitch",
+                  "LRHip1", "LRHip2", "LRHip3", "LRKnee", "LRAnkleRoll", "LRAnklePitch"]
+    robot_urdf_path: "/root/arc-opt/wbc/models/rh5/urdf/rh5.urdf"
+    use_sim_time: true
+
+
+whole_body_control:
+  ros__parameters:
+    # Control update rate in Hz
+    update_rate: 1000
+    joint_weights: [1.0,1.0,1.0,
+                    1.0,1.0,1.0,
+                    1.0,1.0,1.0,1.0,1.0,1.0,1.0,
+                    1.0,1.0,1.0,1.0,1.0,1.0,1.0,
+                    1.0,1.0,1.0,1.0,1.0,1.0,
+                    1.0,1.0,1.0,1.0,1.0,1.0]
+    p_gain: [300.,300.,300.,
+             300.,300.,300.,
+             300.,300.,300.,300.,300.,300.,300.,
+             300.,300.,300.,300.,300.,300.,300.,
+             300.,300.,300.,300.,300.,300.,
+             300.,300.,300.,300.,300.,300.]
+    d_gain: [10.0,10.0,10.0,
+             10.0,10.0,10.0,
+             10.0,10.0,10.0,10.0,10.0,10.0,10.0,
+             10.0,10.0,10.0,10.0,10.0,10.0,10.0,
+             10.0,10.0,10.0,10.0,10.0,10.0,
+             10.0,10.0,10.0,10.0,10.0,10.0]
+    tasks:
+      body_pose:
+        weights: [1.,1.,1.,1.,1.,1.]
+        tip_frame: "RH5_Root_Link"
+        p_gain: [2000.,2000.,2000.,2000.,2000.,2000.] 
+        d_gain: [120.,120.,120.,120.,120.,120.] 
+      foot_l_pose:
+        weights: [1.,1.,1.,1.,1.,1.]
+        tip_frame: "FL_SupportCenter"
+        p_gain: [1000.,1000.,1000.,1000.,1000.,1000.] 
+        d_gain: [60.,60.,60.,60.,60.,60.] 
+      foot_r_pose:
+        weights: [1.,1.,1.,1.,1.,1.]
+        tip_frame: "FR_SupportCenter"
+        p_gain: [1000.,1000.,1000.,1000.,1000.,1000.] 
+        d_gain: [60.,60.,60.,60.,60.,60.]
+      contact_force_l:
+        weights: [0.1,0.1,0.1,0.1,0.1,0.1]
+      contact_force_r:
+        weights: [0.1,0.1,0.1,0.1,0.1,0.1]
+      joint_position: 
+        weights: [1.,1.,1.,
+                  1.,1.,1.,
+                  1.,1.,1.,1.,1.,1.,1.,
+                  1.,1.,1.,1.,1.,1.,1.,
+                  0.,0.,0.,0.,0.,0.,
+                  0.,0.,0.,0.,0.,0.]
+        p_gain: [1000.,1000.,1000.,
+                 1000.,1000.,1000.,
+                 200.,200.,200.,200.,200.,200.,200.,
+                 200.,200.,200.,200.,200.,200.,200.,
+                 0.,0.,0.,0.,0.,0.,
+                 0.,0.,0.,0.,0.,0.]
+        d_gain: [60.,60.,60.,
+                 60.,60.,60.,
+                 30.,30.,30.,30.,30.,30.,30.,
+                 30.,30.,30.,30.,30.,30.,30.,
+                 0.,0.,0.,0.,0.,0.,
+                 0.,0.,0.,0.,0.,0.]
+    robot_model:  
+      type: "pinocchio"
+      submechanism_file: ""
+      contacts:
+        left_leg:
+          name: "FL_SupportCenter"
+          mu: 0.6
+          wx: 0.1
+          wy: 0.04
+        right_leg:
+          name: "FR_SupportCenter"
+          mu: 0.6
+          wx: 0.1
+          wy: 0.04
+    solver:
+      type: "eiquadprog"
+
+biped_pattern_generator:
+  ros__parameters:
+    # Update rate in Hz (MPC is solved in every cycle)
+    update_rate: 200.0
+    # Gait: alternating, gait_period = duration of two steps, duty_factor > 0.5 adds double support phases
+    gait_period: 0.7
+    duty_factor: 0.6
+    swing_height: 0.08
+    # Raibert foothold planner
+    step_width: 0.18
+    raibert_gain: 0.25
+    max_step_length: 0.4
+    # Body setpoint of the WBC from the reference (true) or from the MPC prediction (false). The MPC prediction starts
+    # at the measured state and follows any drift, the reference also corrects position errors (e.g. stepping in place)
+    track_reference: true
+    # Single rigid body MPC
+    mpc_horizon: 10
+    mpc_dt: 0.05
+    # [roll, pitch, yaw, x, y, z, roll vel, pitch vel, yaw vel, x vel, y vel, z vel] of the CoM
+    state_weights: [20., 20., 5., 10., 10., 40., 1., 1., 1., 10., 10., 5.]
+    # [fx, fy, fz, tx, ty, tz] for both feet
+    input_weights: [0.000001, 0.000001, 0.000001, 0.0001, 0.0001, 0.0001]
+    # Contact model, should be consistent with the WBC contacts
+    mu: 0.6
+    foot_half_length: 0.1
+    foot_half_width: 0.04
+    qp_solver: "quadprog"
+    # Setpoint of the WBC joint position task (same order as joint_names). If not given, the joint positions
+    # measured at activation are used (recommended: a setpoint that differs from the current posture causes a jerk).
+    # joint_position_setpoint: [...]
+
+biped_squat_generator:
+  ros__parameters:
+    # Update rate in Hz
+    update_rate: 200.0
+    # Squat depth (max. downward displacement of the base from its height at activation) [m]
+    amplitude: 0.1
+    # Duration of one squat (down and up) [s]
+    period: 4.0
