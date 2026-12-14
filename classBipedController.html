@@ -95,13 +95,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac3329556339cb275c9d971252e6f3fbf" id="r_ac3329556339cb275c9d971252e6f3fbf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac3329556339cb275c9d971252e6f3fbf">robot_state_callback</a> (const RobotStateMsgPtr msg)</td></tr>
 <tr class="memitem:a8bb1ce673d8116fa7ed22415b59c2f0f" id="r_a8bb1ce673d8116fa7ed22415b59c2f0f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8bb1ce673d8116fa7ed22415b59c2f0f">set_dynamic_params</a> (whole_body_control::Params params)</td></tr>
 <tr class="memitem:a8c6316287df45d158f7f9b142434d885" id="r_a8c6316287df45d158f7f9b142434d885"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8c6316287df45d158f7f9b142434d885">setpoint_callback</a> (const WbcControlTargetMsgPtr msg)</td></tr>
+<tr class="memitem:a7484c52126e0a3c8987e4648667c6074" id="r_a7484c52126e0a3c8987e4648667c6074"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7484c52126e0a3c8987e4648667c6074">printAll</a> ()</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
-<tr class="memitem:a9e5d37fdb3f07d3c1de9102aea1cdbda" id="r_a9e5d37fdb3f07d3c1de9102aea1cdbda"><td class="memItemLeft">RbsTaskInterface&#160;</td><td class="memItemRight"><a class="el" href="#a9e5d37fdb3f07d3c1de9102aea1cdbda">body_task_iface</a></td></tr>
-<tr class="memitem:ab562b34a688392506d4bbfab24e8d50e" id="r_ab562b34a688392506d4bbfab24e8d50e"><td class="memItemLeft">RbsTaskInterface&#160;</td><td class="memItemRight"><a class="el" href="#ab562b34a688392506d4bbfab24e8d50e">foot_l_iface</a></td></tr>
-<tr class="memitem:a9c4ce4712c905a74e974006492741bcc" id="r_a9c4ce4712c905a74e974006492741bcc"><td class="memItemLeft">RbsTaskInterface&#160;</td><td class="memItemRight"><a class="el" href="#a9c4ce4712c905a74e974006492741bcc">foot_r_iface</a></td></tr>
-<tr class="memitem:ab3595d7abd10072d2a87d1011e0db0d9" id="r_ab3595d7abd10072d2a87d1011e0db0d9"><td class="memItemLeft">JointPositionTaskInterface&#160;</td><td class="memItemRight"><a class="el" href="#ab3595d7abd10072d2a87d1011e0db0d9">joint_pos_iface</a></td></tr>
+<tr class="memitem:a9e5d37fdb3f07d3c1de9102aea1cdbda" id="r_a9e5d37fdb3f07d3c1de9102aea1cdbda"><td class="memItemLeft"><a class="el" href="classRbsTaskInterface.html">RbsTaskInterface</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9e5d37fdb3f07d3c1de9102aea1cdbda">body_task_iface</a></td></tr>
+<tr class="memitem:ab562b34a688392506d4bbfab24e8d50e" id="r_ab562b34a688392506d4bbfab24e8d50e"><td class="memItemLeft"><a class="el" href="classRbsTaskInterface.html">RbsTaskInterface</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab562b34a688392506d4bbfab24e8d50e">foot_l_iface</a></td></tr>
+<tr class="memitem:a9c4ce4712c905a74e974006492741bcc" id="r_a9c4ce4712c905a74e974006492741bcc"><td class="memItemLeft"><a class="el" href="classRbsTaskInterface.html">RbsTaskInterface</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9c4ce4712c905a74e974006492741bcc">foot_r_iface</a></td></tr>
+<tr class="memitem:ab3595d7abd10072d2a87d1011e0db0d9" id="r_ab3595d7abd10072d2a87d1011e0db0d9"><td class="memItemLeft"><a class="el" href="classJointPositionTaskInterface.html">JointPositionTaskInterface</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab3595d7abd10072d2a87d1011e0db0d9">joint_pos_iface</a></td></tr>
 <tr class="memitem:aef84b384b1b2db10fff6426145a8bc02" id="r_aef84b384b1b2db10fff6426145a8bc02"><td class="memItemLeft">wbc::ContactWrenchTaskPtr&#160;</td><td class="memItemRight"><a class="el" href="#aef84b384b1b2db10fff6426145a8bc02">force_l_task</a></td></tr>
 <tr class="memitem:afb07bd0c8fce2d46c979b6d7b8cc3a9e" id="r_afb07bd0c8fce2d46c979b6d7b8cc3a9e"><td class="memItemLeft">wbc::ContactWrenchTaskPtr&#160;</td><td class="memItemRight"><a class="el" href="#afb07bd0c8fce2d46c979b6d7b8cc3a9e">force_r_task</a></td></tr>
 <tr class="memitem:acfa4aab69a12a31529a330869be6a3ea" id="r_acfa4aab69a12a31529a330869be6a3ea"><td class="memItemLeft">std::shared_ptr&lt; wbc::AccelerationSceneReducedTSID &gt;&#160;</td><td class="memItemRight"><a class="el" href="#acfa4aab69a12a31529a330869be6a3ea">scene</a></td></tr>
@@ -411,6 +412,23 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a7484c52126e0a3c8987e4648667c6074" name="a7484c52126e0a3c8987e4648667c6074"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7484c52126e0a3c8987e4648667c6074">&#9670;&#160;</a></span>printAll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void BipedController::printAll </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ac3329556339cb275c9d971252e6f3fbf" name="ac3329556339cb275c9d971252e6f3fbf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac3329556339cb275c9d971252e6f3fbf">&#9670;&#160;</a></span>robot_state_callback()</h2>
 
@@ -490,7 +508,7 @@ Protected Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">RbsTaskInterface BipedController::body_task_iface</td>
+          <td class="memname"><a class="el" href="classRbsTaskInterface.html">RbsTaskInterface</a> BipedController::body_task_iface</td>
         </tr>
       </table>
   </td>
@@ -644,7 +662,7 @@ Protected Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">RbsTaskInterface BipedController::foot_l_iface</td>
+          <td class="memname"><a class="el" href="classRbsTaskInterface.html">RbsTaskInterface</a> BipedController::foot_l_iface</td>
         </tr>
       </table>
   </td>
@@ -666,7 +684,7 @@ Protected Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">RbsTaskInterface BipedController::foot_r_iface</td>
+          <td class="memname"><a class="el" href="classRbsTaskInterface.html">RbsTaskInterface</a> BipedController::foot_r_iface</td>
         </tr>
       </table>
   </td>
@@ -820,7 +838,7 @@ Protected Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">JointPositionTaskInterface BipedController::joint_pos_iface</td>
+          <td class="memname"><a class="el" href="classJointPositionTaskInterface.html">JointPositionTaskInterface</a> BipedController::joint_pos_iface</td>
         </tr>
       </table>
   </td>
